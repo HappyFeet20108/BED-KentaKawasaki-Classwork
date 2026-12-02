@@ -8,17 +8,18 @@ async function checkAvailable(isbn, copyNo) {
         const result = await connection.request()
         .input("isbn", sql.Char(10), isbn)
         .input("copyNo", sql.TinyInt, copyNo)
-        .query(`SELECT STATUS FROM BookCopy
+        .query(`SELECT Status FROM BookCopy
                 WHERE ISBN = @isbn
                 AND CopyNo = @copyNo`);
         if (result.recordset.length === 0) return null;
+        // return null = 404, true = avail, false = unavail
         return result.recordset[0].Status === "D";
     } finally {
         if (connection) await connection.close();
     }
 }
 
-async function MarkRented(isbn, copyNo) {
+async function markRented(isbn, copyNo) {
     let connection;
     try {
         connection = await sql.connect(dbConfig);
@@ -58,4 +59,4 @@ async function markReturned(isbn, copyNo) {
     }
 }
 
-module.exports = {checkAvailable, MarkRented, markReturned}
+module.exports = {checkAvailable, markRented, markReturned}
