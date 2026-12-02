@@ -13,7 +13,7 @@ async function rentCopy(req, res) {
         if (available === null) return res.status(404).json({ error: "Not found"});
         if (available === false) return res.status(409).json({ error: "Copy is already rented"});
         await bookCopyModel.markRented(value.isbn, value.copyNo);
-        res.status(200).json( {ISBN: value.isbn, CopyNo: value.copyNo, Status: "M" });
+        res.status(200).json({ ISBN: value.isbn, CopyNo: value.copyNo, Status: "M" });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: "Database error"});

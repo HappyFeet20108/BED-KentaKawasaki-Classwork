@@ -1,8 +1,11 @@
 const express = require("express");
 const bookCopyController = require("./controllers/bookCopyController.js");
+const bookController = require("./controllers/bookController.js");
 
 const app = express();
 app.use(express.json());
+
+app.get("/books", bookController.getAllBooks);
 
 app.put("/books/:isbn/copies/:copyNo/rent", bookCopyController.rentCopy);
 app.put("/books/:isbn/copies/:copyNo/return", bookCopyController.returnCopy);
