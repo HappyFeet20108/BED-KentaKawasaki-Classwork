@@ -2,12 +2,25 @@ const Joi = require('joi');
 const bookCopyModel = require("../models/bookCopyModel");
 const copySchema = Joi.object({
     isbn: Joi.string().length(10).required(),
-    copyNo: Joi.number().integer().min(1).required()
+    copyNo: Joi.number().min(1).max(255).required()
 })
+
+async function getBookCopies(req, res) {
+    const { error, value } = copySchema.validate(req.params);
+    if (error) return res.status(400).json({error: error.details[0].message});
+    try {
+        const book = await bookCopyModel.getBookCopies(value.isbn, value.copyNo);
+        if (book === null) return res.status(404).json({error: "Not found"});
+        return res.status(200).json({book});
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({error: "Database error"});
+    }
+}
 
 async function rentCopy(req, res) {
     const {error, value} = copySchema.validate(req.params);
-    if (error) return res.status(400).json({ error: error.details[0].message});
+    if (error) return res.status(400).json({error: error.details[0].message});
     try {
         const available = await bookCopyModel.checkAvailable(value.isbn, value.copyNo);
         if (available === null) return res.status(404).json({ error: "Not found"});
@@ -22,7 +35,7 @@ async function rentCopy(req, res) {
 
 async function returnCopy(req, res) {
     const {error, value} = copySchema.validate(req.params);
-    if (error) return res.status(400).json({ error: error.details[0].message});
+    if (error) return res.status(400).json({ error: error.details[0].message });
     try {
         const available = await bookCopyModel.checkAvailable(value.isbn, value.copyNo);
         if (available === null) return res.status(404).json({ error: "Not found"});
@@ -35,4 +48,4 @@ async function returnCopy(req, res) {
     }
 }
 
-module.exports = { rentCopy, returnCopy}
+module.exports = { getBookCopies, rentCopy, returnCopy}

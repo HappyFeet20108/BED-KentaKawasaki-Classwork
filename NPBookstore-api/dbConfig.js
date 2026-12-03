@@ -6,7 +6,7 @@ const dbConfig = {
   database: process.env.DB_NAME,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-  options: { trustServerCertificate: true },
+  options: { trustServerCertificate: true }
 };
 
 module.exports = dbConfig;
