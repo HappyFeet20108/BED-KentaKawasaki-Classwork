@@ -6,6 +6,7 @@ const app = express();
 app.use(express.json());
 
 app.get("/books", bookController.getAllBooks);
+app.get("/books/:isbn", bookController.getBookByIsbn)
 
 app.put("/books/:isbn/copies/:copyNo/rent", bookCopyController.rentCopy);
 app.put("/books/:isbn/copies/:copyNo/return", bookCopyController.returnCopy);
