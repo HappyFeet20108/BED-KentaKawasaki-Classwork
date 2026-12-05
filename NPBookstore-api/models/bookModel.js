@@ -1,25 +1,19 @@
 const sql = require("mssql");
 const dbConfig = require("../dbConfig.js");
 
-async function getAllBooks(isbn = null, title = null) {
+async function getAllBooks(title = null) {
   let connection;
   try {
     connection = await sql.connect(dbConfig);
     const request = connection.request();
     let query = "SELECT * FROM Book";
 
-    if (isbn) {
-      request.input("isbn", sql.Char(10), isbn);
-      query += " WHERE ISBN = @isbn";
-    } else if (title) {
+    if (title) {
       request.input("title", sql.VarChar(200), `%${title}%`);
       query += " WHERE Title LIKE @title";
     }
 
     const result = await request.query(query);
-    if (isbn) {
-      return result.recordset[0] || null;
-    }
     return result.recordset;
   } finally {
     if (connection) await connection.close();
@@ -27,7 +21,16 @@ async function getAllBooks(isbn = null, title = null) {
 }
 
 async function getBookByIsbn(isbn) {
-  return getAllBooks(isbn);
+  let connection;
+  try {
+    connection = await sql.connect(dbConfig);
+    const result = await connection.request()
+      .input("isbn", sql.Char(10), isbn)
+      .query("SELECT * FROM Book WHERE ISBN = @isbn");
+    return result.recordset[0] || null;
+  } finally {
+    if (connection) await connection.close();
+  }
 }
 
 async function createBook(isbn, title, yearPublish, publisherId, bookCat, authorId) {

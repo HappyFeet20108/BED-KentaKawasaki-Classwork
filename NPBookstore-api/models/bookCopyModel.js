@@ -10,8 +10,7 @@ async function getCopy(isbn, copyNo) {
       .input("copyNo", sql.TinyInt, copyNo)
       .query(`
         SELECT * FROM BookCopy
-        WHERE ISBN = @isbn
-        AND CopyNo = @copyNo
+        WHERE ISBN = @isbn AND CopyNo = @copyNo
       `);
     return result.recordset[0] || null;
   } finally {
@@ -38,6 +37,23 @@ async function addCopy(isbn, copyNo, rentalRate) {
   }
 }
 
+async function deleteCopy(isbn, copyNo) {
+  let connection;
+  try {
+    connection = await sql.connect(dbConfig);
+    const result = await connection.request()
+      .input("isbn", sql.Char(10), isbn)
+      .input("copyNo", sql.TinyInt, copyNo)
+      .query(`
+        DELETE FROM BookCopy
+        WHERE ISBN = @isbn AND CopyNo = @copyNo
+      `);
+    return result.rowsAffected[0] > 0;
+  } finally {
+    if (connection) await connection.close();
+  }
+}
+
 async function checkAvailable(isbn, copyNo) {
   let connection;
   try {
@@ -47,8 +63,7 @@ async function checkAvailable(isbn, copyNo) {
       .input("copyNo", sql.TinyInt, copyNo)
       .query(`
         SELECT Status FROM BookCopy
-        WHERE ISBN = @isbn
-        AND CopyNo = @copyNo
+        WHERE ISBN = @isbn AND CopyNo = @copyNo
       `);
     if (result.recordset.length === 0) return null;
     return result.recordset[0].Status === "D";
@@ -97,30 +112,11 @@ async function markReturned(isbn, copyNo) {
   }
 }
 
-async function deleteCopy(isbn, copyNo) {
-  let connection;
-  try {
-    connection = await sql.connect(dbConfig);
-    const result = await connection.request()
-      .input("isbn", sql.Char(10), isbn)
-      .input("copyNo", sql.TinyInt, copyNo)
-      .query(`
-        DELETE FROM BookCopy
-        OUTPUT DELETED.*
-        WHERE ISBN = @isbn AND CopyNo = @copyNo
-      `);
-    if (result.rowsAffected[0] === 0) return null;
-    return result.recordset[0];
-  } finally {
-    if (connection) await connection.close();
-  }
-}
-
 module.exports = {
   getCopy,
   addCopy,
+  deleteCopy,
   checkAvailable,
   markRented,
-  markReturned,
-  deleteCopy
+  markReturned
 };

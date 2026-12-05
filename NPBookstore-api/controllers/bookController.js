@@ -23,7 +23,7 @@ async function getAllBooks(req, res) {
   if (error) return res.status(400).json({ error: error.details[0].message });
 
   try {
-    const books = await bookModel.getAllBooks(null, value.title);
+    const books = await bookModel.getAllBooks(value.title);
     res.status(200).json(books);
   } catch (err) {
     console.error(err);

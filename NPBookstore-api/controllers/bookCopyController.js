@@ -13,7 +13,7 @@ const addCopySchema = Joi.object({
   rentalRate: Joi.number().min(2.5).required()
 });
 
-async function getBookCopies(req, res) {
+async function getBookCopy(req, res) {
   const { error, value } = copyParamsSchema.validate(req.params);
   if (error) return res.status(400).json({ error: error.details[0].message });
 
@@ -109,4 +109,4 @@ async function deleteBookCopy(req, res) {
     }
 }
 
-module.exports = { getBookCopies, createCopy, rentCopy, returnCopy, deleteBookCopy };
+module.exports = { getBookCopy, createCopy, rentCopy, returnCopy, deleteBookCopy };
