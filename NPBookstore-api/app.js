@@ -16,7 +16,11 @@ app.delete("/books/:isbn/copies/:copyNo", bookCopyController.deleteBookCopy);
 app.put("/books/:isbn/copies/:copyNo/rent", bookCopyController.rentCopy);
 app.put("/books/:isbn/copies/:copyNo/return", bookCopyController.returnCopy);
 
+app.get("/authors", authorController.getAllAuthors);
 app.get("/authors/:id", authorController.getAuthorById);
+app.post("/authors", authorController.createAuthor);
+app.put("/authors/:id", authorController.updateAuthor);
+app.delete("/authors/:id", authorController.deleteAuthor);
 
 app.listen(3000, () => {
   console.log("Listening on port 3000");
