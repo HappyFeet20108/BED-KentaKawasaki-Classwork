@@ -20,7 +20,6 @@ async function getAllBooks(isbn = null, title = null) {
     if (isbn) {
       return result.recordset[0] || null;
     }
-    if (result.recordset.length === 0) return null;
     return result.recordset;
   } finally {
     if (connection) await connection.close();

@@ -20,7 +20,7 @@ async function getBookCopies(req, res) {
   try {
     const copy = await bookCopyModel.getCopy(value.isbn, value.copyNo);
     if (copy === null) return res.status(404).json({ error: "Not found" });
-    return res.status(200).json({ copy });
+    return res.status(200).json(copy);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Database error" });
@@ -95,4 +95,18 @@ async function returnCopy(req, res) {
   }
 }
 
-module.exports = { getBookCopies, createCopy, rentCopy, returnCopy };
+async function deleteBookCopy(req, res) {
+    const { error, value } = copyParamsSchema.validate(req.params);
+    if (error) return res.status(400).json({error: error.details[0].message});
+
+    try {
+        const deleted = await bookCopyModel.deleteCopy(value.isbn, value.copyNo);
+        if (deleted === null) return res.status(404).json({ error: "Not found" });
+        return res.status(204).send();
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Database error" });
+    }
+}
+
+module.exports = { getBookCopies, createCopy, rentCopy, returnCopy, deleteBookCopy };

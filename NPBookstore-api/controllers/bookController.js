@@ -24,8 +24,7 @@ async function getAllBooks(req, res) {
 
   try {
     const books = await bookModel.getAllBooks(null, value.title);
-    if (books === null) return res.status(404).json({ error: "Not found" });
-    res.status(200).json({ books });
+    res.status(200).json(books);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Database error" });
@@ -39,7 +38,7 @@ async function getBookByIsbn(req, res) {
   try {
     const book = await bookModel.getBookByIsbn(value.isbn);
     if (book === null) return res.status(404).json({ error: "Not found" });
-    res.status(200).json({ book });
+    res.status(200).json(book);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Database error" });

@@ -15,6 +15,7 @@ app.get("/books/:isbn/copies/:copyNo", bookCopyController.getBookCopies);
 app.post("/books/:isbn/copies", bookCopyController.createCopy);
 app.put("/books/:isbn/copies/:copyNo/rent", bookCopyController.rentCopy);
 app.put("/books/:isbn/copies/:copyNo/return", bookCopyController.returnCopy);
+app.delete("/books/:isbn/copies/:copyNo", bookCopyController.deleteBookCopy);
 
 app.listen(3000, () => {
   console.log("Listening on port 3000");
